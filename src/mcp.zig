@@ -11,7 +11,7 @@ const text_util = @import("text.zig");
 const tools = @import("tools.zig");
 
 pub const server_name = "tp-imap-mcp";
-pub const server_version = "0.1.0";
+pub const server_version = "0.2.0";
 
 /// Newest first; the first entry is offered when the client asks for an
 /// unknown version.
