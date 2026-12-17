@@ -226,8 +226,7 @@ fn oauthConfig(arena: Allocator, env: anytype, diag: *std.Io.Writer, prefix: []c
         try required(arena, env, diag, prefix, "OAUTH_CLIENT_SECRET")
     else if (nonEmpty(env, try varName(arena, prefix, "OAUTH_CLIENT_SECRET"))) |v| try arena.dupeSentinel(u8, v, 0) else null;
     const rkey = try varName(arena, prefix, "OAUTH_REFRESH_TOKEN");
-    const refresh: ?[:0]u8 = if (nonEmpty(env, rkey)) |v| try arena.dupeSentinel(u8, v, 0) else if (refresh_optional) null else
-        return fail(diag, "{s} is missing or empty; run `tp_imap_mcp auth {s}` to obtain one", .{ rkey, name });
+    const refresh: ?[:0]u8 = if (nonEmpty(env, rkey)) |v| try arena.dupeSentinel(u8, v, 0) else if (refresh_optional) null else return fail(diag, "{s} is missing or empty; run `tp_imap_mcp auth {s}` to obtain one", .{ rkey, name });
     const tkey = try varName(arena, prefix, "OAUTH_TENANT");
     const tenant = nonEmpty(env, tkey) orelse "common";
     for (tenant) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '.' and ch != '-')
@@ -308,7 +307,6 @@ fn expectInvalid(e: TestEnv, comptime expected_diag: []const u8) !void {
     try testing.expect(std.mem.find(u8, diag.buffered(), "s3cret") == null);
 }
 
-
 test "accounts are read-only unless READONLY is set to a false value" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
@@ -316,10 +314,21 @@ test "accounts are read-only unless READONLY is set to a false value" {
     var diag: std.Io.Writer = .fixed(&buf);
     const base = .{
         .{ "IMAP_ACCOUNTS", "a,b,c,d" },
-        .{ "IMAP_A_HOST", "h" }, .{ "IMAP_A_LOGIN", "l" }, .{ "IMAP_A_PASSWORD", "p" },
-        .{ "IMAP_B_HOST", "h" }, .{ "IMAP_B_LOGIN", "l" }, .{ "IMAP_B_PASSWORD", "p" }, .{ "IMAP_B_READONLY", "" },
-        .{ "IMAP_C_HOST", "h" }, .{ "IMAP_C_LOGIN", "l" }, .{ "IMAP_C_PASSWORD", "p" }, .{ "IMAP_C_READONLY", "false" },
-        .{ "IMAP_D_HOST", "h" }, .{ "IMAP_D_LOGIN", "l" }, .{ "IMAP_D_PASSWORD", "p" }, .{ "IMAP_D_READONLY", "yes" },
+        .{ "IMAP_A_HOST", "h" },
+        .{ "IMAP_A_LOGIN", "l" },
+        .{ "IMAP_A_PASSWORD", "p" },
+        .{ "IMAP_B_HOST", "h" },
+        .{ "IMAP_B_LOGIN", "l" },
+        .{ "IMAP_B_PASSWORD", "p" },
+        .{ "IMAP_B_READONLY", "" },
+        .{ "IMAP_C_HOST", "h" },
+        .{ "IMAP_C_LOGIN", "l" },
+        .{ "IMAP_C_PASSWORD", "p" },
+        .{ "IMAP_C_READONLY", "false" },
+        .{ "IMAP_D_HOST", "h" },
+        .{ "IMAP_D_LOGIN", "l" },
+        .{ "IMAP_D_PASSWORD", "p" },
+        .{ "IMAP_D_READONLY", "yes" },
     };
     const accounts = try load(arena_state.allocator(), testEnv(base), &diag);
     try testing.expect(accounts[0].readonly); // unset
@@ -334,11 +343,11 @@ test "loads two accounts with defaults and overrides" {
     var buf: [256]u8 = undefined;
     var diag: std.Io.Writer = .fixed(&buf);
     const accounts = try load(arena_state.allocator(), testEnv(.{
-        .{ "IMAP_ACCOUNTS", "tetra, work" },
-        .{ "IMAP_TETRA_HOST", "mail.example.org" },
-        .{ "IMAP_TETRA_LOGIN", "me@example.org" },
-        .{ "IMAP_TETRA_PASSWORD", "s3cret" },
-        .{ "IMAP_TETRA_READONLY", "0" },
+        .{ "IMAP_ACCOUNTS", "home, work" },
+        .{ "IMAP_HOME_HOST", "mail.example.org" },
+        .{ "IMAP_HOME_LOGIN", "me@example.org" },
+        .{ "IMAP_HOME_PASSWORD", "s3cret" },
+        .{ "IMAP_HOME_READONLY", "0" },
         .{ "IMAP_WORK_HOST", "imap.work.test" },
         .{ "IMAP_WORK_PORT", "1993" },
         .{ "IMAP_WORK_LOGIN", "me@work.test" },
@@ -347,7 +356,7 @@ test "loads two accounts with defaults and overrides" {
         .{ "IMAP_WORK_DRAFTS", "INBOX.Drafts" },
     }), &diag);
     try testing.expectEqual(2, accounts.len);
-    try testing.expectEqualStrings("tetra", accounts[0].name);
+    try testing.expectEqualStrings("home", accounts[0].name);
     try testing.expectEqual(993, accounts[0].port);
     try testing.expect(!accounts[0].readonly);
     try testing.expect(accounts[0].drafts == null);
@@ -491,9 +500,9 @@ test "oauth2 accounts: presets, custom, auth-mode exemption" {
     const a = arena_state.allocator();
 
     const ms = try loadOne(a, testEnv(.{
-        .{ "IMAP_ACCOUNTS", "work" },                 .{ "IMAP_WORK_HOST", "outlook.office365.com" },
-        .{ "IMAP_WORK_LOGIN", "me@contoso.com" },     .{ "IMAP_WORK_AUTH", "oauth2" },
-        .{ "IMAP_WORK_OAUTH_PROVIDER", "microsoft" }, .{ "IMAP_WORK_OAUTH_CLIENT_ID", "cid" },
+        .{ "IMAP_ACCOUNTS", "work" },                   .{ "IMAP_WORK_HOST", "outlook.office365.com" },
+        .{ "IMAP_WORK_LOGIN", "me@contoso.com" },       .{ "IMAP_WORK_AUTH", "oauth2" },
+        .{ "IMAP_WORK_OAUTH_PROVIDER", "microsoft" },   .{ "IMAP_WORK_OAUTH_CLIENT_ID", "cid" },
         .{ "IMAP_WORK_OAUTH_REFRESH_TOKEN", "s3cret" },
     }), .{});
     try testing.expectEqual(.microsoft, ms.auth.oauth2.provider);
@@ -502,19 +511,19 @@ test "oauth2 accounts: presets, custom, auth-mode exemption" {
     try testing.expectEqualStrings("s3cret", ms.auth.oauth2.refresh_token.?);
 
     const custom = try loadOne(a, testEnv(.{
-        .{ "IMAP_ACCOUNTS", "x" },                       .{ "IMAP_X_HOST", "h" },
-        .{ "IMAP_X_LOGIN", "l" },                        .{ "IMAP_X_AUTH", "oauth2" },
-        .{ "IMAP_X_OAUTH_PROVIDER", "custom" },          .{ "IMAP_X_OAUTH_CLIENT_ID", "c" },
-        .{ "IMAP_X_OAUTH_REFRESH_TOKEN", "r" },          .{ "IMAP_X_OAUTH_AUTH_URL", "https://idp/a" },
-        .{ "IMAP_X_OAUTH_TOKEN_URL", "HTTPS://idp/t" },  .{ "IMAP_X_OAUTH_SCOPE", "imap offline" },
+        .{ "IMAP_ACCOUNTS", "x" },                      .{ "IMAP_X_HOST", "h" },
+        .{ "IMAP_X_LOGIN", "l" },                       .{ "IMAP_X_AUTH", "oauth2" },
+        .{ "IMAP_X_OAUTH_PROVIDER", "custom" },         .{ "IMAP_X_OAUTH_CLIENT_ID", "c" },
+        .{ "IMAP_X_OAUTH_REFRESH_TOKEN", "r" },         .{ "IMAP_X_OAUTH_AUTH_URL", "https://idp/a" },
+        .{ "IMAP_X_OAUTH_TOKEN_URL", "HTTPS://idp/t" }, .{ "IMAP_X_OAUTH_SCOPE", "imap offline" },
     }), .{});
     try testing.expectEqualStrings("imap offline", custom.auth.oauth2.custom.scope);
 
     // auth mode: the account being authorized may lack a refresh token.
     const pending = try loadOne(a, testEnv(.{
-        .{ "IMAP_ACCOUNTS", "g" },       .{ "IMAP_G_HOST", "imap.gmail.com" },
-        .{ "IMAP_G_LOGIN", "me@x" },     .{ "IMAP_G_AUTH", "oauth2" },
-        .{ "IMAP_G_OAUTH_PROVIDER", "google" }, .{ "IMAP_G_OAUTH_CLIENT_ID", "c" },
+        .{ "IMAP_ACCOUNTS", "g" },                   .{ "IMAP_G_HOST", "imap.gmail.com" },
+        .{ "IMAP_G_LOGIN", "me@x" },                 .{ "IMAP_G_AUTH", "oauth2" },
+        .{ "IMAP_G_OAUTH_PROVIDER", "google" },      .{ "IMAP_G_OAUTH_CLIENT_ID", "c" },
         .{ "IMAP_G_OAUTH_CLIENT_SECRET", "s3cret" },
     }), .{ .auth_account = "G" });
     try testing.expect(pending.auth.oauth2.refresh_token == null);
@@ -528,9 +537,9 @@ test "oauth2 configuration errors" {
     const base = .{
         .{ "IMAP_ACCOUNTS", "w" }, .{ "IMAP_W_HOST", "h" }, .{ "IMAP_W_LOGIN", "l" },
     };
-    try expectInvalidWith(testEnv(base ++ .{ .{ "IMAP_W_AUTH", "kerberos" } }), .{}, "IMAP_W_AUTH must be password or oauth2");
+    try expectInvalidWith(testEnv(base ++ .{.{ "IMAP_W_AUTH", "kerberos" }}), .{}, "IMAP_W_AUTH must be password or oauth2");
     try expectInvalidWith(testEnv(base ++ .{ .{ "IMAP_W_AUTH", "oauth2" }, .{ "IMAP_W_PASSWORD", "s3cret" } }), .{}, "IMAP_W_PASSWORD must not be set when IMAP_W_AUTH=oauth2");
-    try expectInvalidWith(testEnv(base ++ .{ .{ "IMAP_W_AUTH", "oauth2" } }), .{}, "IMAP_W_OAUTH_PROVIDER must be google, microsoft or custom");
+    try expectInvalidWith(testEnv(base ++ .{.{ "IMAP_W_AUTH", "oauth2" }}), .{}, "IMAP_W_OAUTH_PROVIDER must be google, microsoft or custom");
     try expectInvalidWith(testEnv(base ++ .{ .{ "IMAP_W_AUTH", "oauth2" }, .{ "IMAP_W_OAUTH_PROVIDER", "microsoft" } }), .{}, "IMAP_W_OAUTH_CLIENT_ID is missing or empty");
     try expectInvalidWith(testEnv(base ++ .{ .{ "IMAP_W_AUTH", "oauth2" }, .{ "IMAP_W_OAUTH_PROVIDER", "google" }, .{ "IMAP_W_OAUTH_CLIENT_ID", "c" }, .{ "IMAP_W_OAUTH_REFRESH_TOKEN", "s3cret" } }), .{}, "IMAP_W_OAUTH_CLIENT_SECRET is missing or empty");
     try expectInvalidWith(testEnv(base ++ .{ .{ "IMAP_W_AUTH", "oauth2" }, .{ "IMAP_W_OAUTH_PROVIDER", "microsoft" }, .{ "IMAP_W_OAUTH_CLIENT_ID", "c" } }), .{}, "IMAP_W_OAUTH_REFRESH_TOKEN is missing or empty; run `tp_imap_mcp auth w` to obtain one");

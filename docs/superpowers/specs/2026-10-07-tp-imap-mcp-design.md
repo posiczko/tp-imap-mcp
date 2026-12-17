@@ -106,13 +106,13 @@ All values come from the environment, typically via
 reference; `op run` resolves it before the process starts.
 
 ```
-IMAP_ACCOUNTS=tetra,work                         # comma-separated account names
-IMAP_TETRA_HOST=mail.example.org                 # required
-IMAP_TETRA_PORT=993                              # optional, default 993 (implicit TLS)
-IMAP_TETRA_LOGIN=op://Tetrapyloctomy/IMAP Tetrapyloctomy/username   # required
-IMAP_TETRA_PASSWORD=op://Tetrapyloctomy/IMAP Tetrapyloctomy/password # required
-IMAP_TETRA_READONLY=1                            # optional; 1/true/yes → read-only
-IMAP_TETRA_DRAFTS=Drafts                         # optional; else discovered via \Drafts
+IMAP_ACCOUNTS=home,work                         # comma-separated account names
+IMAP_HOME_HOST=mail.example.org                 # required
+IMAP_HOME_PORT=993                              # optional, default 993 (implicit TLS)
+IMAP_HOME_LOGIN=op://Private/Home IMAP/username   # required
+IMAP_HOME_PASSWORD=op://Private/Home IMAP/password # required
+IMAP_HOME_READONLY=1                            # optional; 1/true/yes → read-only
+IMAP_HOME_DRAFTS=Drafts                         # optional; else discovered via \Drafts
 
 TP_IMAP_MCP_CACHE=1                              # optional; 0/false/no disables caching
 TP_IMAP_MCP_MAILBOX_TTL=3600                     # optional; seconds, default 3600

@@ -2086,10 +2086,10 @@ test "loads two accounts with defaults and overrides" {
     var buf: [256]u8 = undefined;
     var diag: std.Io.Writer = .fixed(&buf);
     const accounts = try load(arena_state.allocator(), testEnv(.{
-        .{ "IMAP_ACCOUNTS", "tetra, work" },
-        .{ "IMAP_TETRA_HOST", "mail.example.org" },
-        .{ "IMAP_TETRA_LOGIN", "me@example.org" },
-        .{ "IMAP_TETRA_PASSWORD", "s3cret" },
+        .{ "IMAP_ACCOUNTS", "home, work" },
+        .{ "IMAP_HOME_HOST", "mail.example.org" },
+        .{ "IMAP_HOME_LOGIN", "me@example.org" },
+        .{ "IMAP_HOME_PASSWORD", "s3cret" },
         .{ "IMAP_WORK_HOST", "imap.work.test" },
         .{ "IMAP_WORK_PORT", "1993" },
         .{ "IMAP_WORK_LOGIN", "me@work.test" },
@@ -2098,7 +2098,7 @@ test "loads two accounts with defaults and overrides" {
         .{ "IMAP_WORK_DRAFTS", "INBOX.Drafts" },
     }), &diag);
     try testing.expectEqual(2, accounts.len);
-    try testing.expectEqualStrings("tetra", accounts[0].name);
+    try testing.expectEqualStrings("home", accounts[0].name);
     try testing.expectEqual(993, accounts[0].port);
     try testing.expect(!accounts[0].readonly);
     try testing.expect(accounts[0].drafts == null);
@@ -3446,7 +3446,7 @@ pub const list_accounts =
     \\names as its `account` argument.
     \\
     \\Return:
-    \\    [ {"name": "tetra", "login": "me@example.org", "readonly": false}, ... ]
+    \\    [ {"name": "home", "login": "me@example.org", "readonly": false}, ... ]
     \\    readonly accounts refuse change_keywords and create_message.
 ;
 
@@ -5081,13 +5081,13 @@ fn uidvalidityOf(reg: *Registry, idx: usize) u32 {
 ```
 # Copy to imap.env (git-ignored) and adjust. Values may be op:// references;
 # `op run --env-file imap.env -- ...` resolves them before the process starts.
-IMAP_ACCOUNTS=tetra
-IMAP_TETRA_HOST=op://Tetrapyloctomy/IMAP Tetrapyloctomy/host
-IMAP_TETRA_LOGIN=op://Tetrapyloctomy/IMAP Tetrapyloctomy/username
-IMAP_TETRA_PASSWORD=op://Tetrapyloctomy/IMAP Tetrapyloctomy/password
-# IMAP_TETRA_PORT=993
-# IMAP_TETRA_READONLY=1
-# IMAP_TETRA_DRAFTS=Drafts
+IMAP_ACCOUNTS=home
+IMAP_HOME_HOST=op://Private/Home IMAP/host
+IMAP_HOME_LOGIN=op://Private/Home IMAP/username
+IMAP_HOME_PASSWORD=op://Private/Home IMAP/password
+# IMAP_HOME_PORT=993
+# IMAP_HOME_READONLY=1
+# IMAP_HOME_DRAFTS=Drafts
 
 # Cache (ADRs 0013-0015): $XDG_CACHE_HOME/tp-imap-mcp or ~/.cache/tp-imap-mcp
 # TP_IMAP_MCP_CACHE=0            # disable caching
@@ -5118,7 +5118,7 @@ Expected: output starts with `{"jsonrpc":"2.0","id":1,"result":{"tools":[{"name"
 The checks need the user's 1Password session. Ask the user to create `imap.env` from the example and run:
 
 ```
-! op run --env-file imap.env -- zig build itest -- tetra
+! op run --env-file imap.env -- zig build itest -- home
 ```
 
 Expected: 20 `PASS` lines (12 read/reconnect checks plus 8 cache checks) and `0 failure(s)`. The cache used is `.zig-cache/itest-cache`. Do not run `--write` unless the user explicitly asks for it and names a scratch mailbox.
@@ -5134,15 +5134,15 @@ Give the user this registration (absolute paths filled in):
   "mcpServers": {
     "imap": {
       "command": "op",
-      "args": ["run", "--env-file", "/Users/pablo/code/posiczko/tp-imap-mcp/imap.env", "--",
-               "/Users/pablo/code/posiczko/tp-imap-mcp/zig-out/bin/tp_imap_mcp"]
+      "args": ["run", "--env-file", "/Users/you/code/tp-imap-mcp/imap.env", "--",
+               "/Users/you/code/tp-imap-mcp/zig-out/bin/tp_imap_mcp"]
     }
   }
 }
 ```
 
 For Claude Code the equivalent is:
-`claude mcp add imap -- op run --env-file /Users/pablo/code/posiczko/tp-imap-mcp/imap.env -- /Users/pablo/code/posiczko/tp-imap-mcp/zig-out/bin/tp_imap_mcp`
+`claude mcp add imap -- op run --env-file /Users/you/code/tp-imap-mcp/imap.env -- /Users/you/code/tp-imap-mcp/zig-out/bin/tp_imap_mcp`
 
 After the first real session, confirm the cache file exists with mode 0600: `ls -l ~/.cache/tp-imap-mcp/` (or under `$XDG_CACHE_HOME`).
 

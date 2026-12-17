@@ -2514,7 +2514,7 @@ pub const list_accounts =
     \\names as its `account` argument.
     \\
     \\Return:
-    \\    [ {"name": "tetra", "login": "me@example.org", "readonly": false,
+    \\    [ {"name": "home", "login": "me@example.org", "readonly": false,
     \\       "filters": ["password_reset"]}, ... ]
     \\    readonly accounts refuse change_keywords, create_message, the
     \\    folder and move/copy tools, and executing apply_organization (dry

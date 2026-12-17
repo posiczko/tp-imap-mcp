@@ -125,7 +125,7 @@ pub fn fileName(arena: Allocator, params_flat: []const u8, disp_flat: []const u8
     // encoded-words (common, though not standard).
     const decoded: []const u8 = (try rfc2231(arena, ds, "filename")) orelse
         if (get(ds, "filename")) |v| try decode2047(arena, v) else (try rfc2231(arena, ps, "name")) orelse
-        if (get(ps, "name")) |v| try decode2047(arena, v) else return null;
+            if (get(ps, "name")) |v| try decode2047(arena, v) else return null;
     const clean = try unicode.clean(arena, try text.sanitizeUtf8(arena, decoded));
     // Strip any path: the sender controls this string.
     const base_start = if (std.mem.findLastAny(u8, clean, "/\\")) |i| i + 1 else 0;

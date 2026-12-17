@@ -11,7 +11,7 @@ const text_util = @import("text.zig");
 const tools = @import("tools.zig");
 
 pub const server_name = "tp-imap-mcp";
-pub const server_version = "0.1.0";
+pub const server_version = "0.2.0";
 
 /// Newest first; the first entry is offered when the client asks for an
 /// unknown version.
@@ -201,7 +201,9 @@ test "initialize negotiates version; notifications get no response" {
     );
     defer testing.allocator.free(got);
     try testing.expectEqualStrings(
-        \\{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":false},"prompts":{"listChanged":false}},"serverInfo":{"name":"tp-imap-mcp","version":"0.1.0"}}}
+        \\{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":false},"prompts":{"listChanged":false}},"serverInfo":{"name":"tp-imap-mcp","version":"
+    ++ server_version ++
+        \\"}}}
         \\{"jsonrpc":"2.0","id":"p","result":{}}
         \\
     , got);
@@ -285,8 +287,13 @@ test "id 0 is echoed and arguments may be omitted" {
 
 test "tool text with invalid UTF-8 is still a JSON string" {
     var accounts = [_]@import("config.zig").Account{.{
-        .name = "a", .host = "h", .port = 993, .login = "caf\xe9", .password = @constCast(&[_:0]u8{}),
-        .readonly = false, .drafts = null,
+        .name = "a",
+        .host = "h",
+        .port = 993,
+        .login = "caf\xe9",
+        .password = @constCast(&[_:0]u8{}),
+        .readonly = false,
+        .drafts = null,
     }};
     var reg: Registry = try .init(testing.allocator, testing.io, &accounts, .{ .cache_dir = null, .cache_dir_unavailable = false, .mailbox_ttl = 3600, .ca_file = @import("config.zig").default_ca_file }, &.{&.{}});
     defer reg.deinit();
@@ -310,8 +317,13 @@ test "every tools/call is appended to the audit log, unknown tools too" {
     const path = try std.mem.printSentinel(&path_buf, "{s}/audit.log", .{dir_buf[0..dir_len]}, 0);
 
     var accounts = [_]@import("config.zig").Account{.{
-        .name = "a", .host = "h", .port = 993, .login = "me@example.org", .password = @constCast(&[_:0]u8{}),
-        .readonly = false, .drafts = null,
+        .name = "a",
+        .host = "h",
+        .port = 993,
+        .login = "me@example.org",
+        .password = @constCast(&[_:0]u8{}),
+        .readonly = false,
+        .drafts = null,
     }};
     var reg: Registry = try .init(testing.allocator, testing.io, &accounts, .{ .cache_dir = null, .cache_dir_unavailable = false, .mailbox_ttl = 3600, .ca_file = @import("config.zig").default_ca_file }, &.{&.{}});
     defer reg.deinit();

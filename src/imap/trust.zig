@@ -52,7 +52,7 @@ fn caFlag(bytes: []const u8) der.Element.ParseError!bool {
         const field = try der.Element.parse(bytes, i);
         i = field.slice.end;
         // extensions [3] EXPLICIT SEQUENCE OF Extension
-        if (field.identifier.class != .context_specific or @intFromEnum(field.identifier.tag) != 3) continue;
+        if (field.identifier.class != .context_specific or @backingInt(field.identifier.tag) != 3) continue;
         const extensions = try der.Element.parse(bytes, field.slice.start);
         var j = extensions.slice.start;
         while (j < extensions.slice.end) {

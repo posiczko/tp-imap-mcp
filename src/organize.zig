@@ -376,7 +376,7 @@ test "uidMap follows RFC 4315: ranges in listed (copy) order, each range ascendi
     defer arena_state.deinit();
     const a = arena_state.allocator();
     // Copied 105 first, then 101 and 102: the set lists them in that order.
-    const m = (try uidMap(a, .{ .uidvalidity = 7, .src = &.{ .{ 105, 105 }, .{ 102, 101 } }, .dst = &.{ .{ 9, 7 } } })).?;
+    const m = (try uidMap(a, .{ .uidvalidity = 7, .src = &.{ .{ 105, 105 }, .{ 102, 101 } }, .dst = &.{.{ 9, 7 }} })).?;
     try testing.expectEqual(3, m.len);
     try testing.expectEqual(UidPair{ .from = 105, .to = 7 }, m[0]);
     try testing.expectEqual(UidPair{ .from = 101, .to = 8 }, m[1]);

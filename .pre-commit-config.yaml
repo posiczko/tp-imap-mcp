@@ -25,6 +25,13 @@ repos:
         language: system
         pass_filenames: false
 
+      # Same check as CI; fix with `zig fmt src tools build.zig`.
+      - id: zig-fmt
+        name: zig fmt (staged Zig files)
+        entry: zig fmt --check
+        language: system
+        files: \.zig$
+
       # Defence in depth before anything leaves the machine: the whole history,
       # so a commit made with --no-verify is still caught.
       - id: gitleaks-history

@@ -49,9 +49,9 @@ pub const password_reset: Filter = .{
     .rules = &.{.{ .conditions = &.{.{
         .field = "subject",
         .matcher = .{ .contains = &.{
-            "password reset",      "reset your password",  "reset password",
-            "password change",     "change your password", "forgot your password",
-            "password recovery",   "recover your account", "account recovery",
+            "password reset",    "reset your password",  "reset password",
+            "password change",   "change your password", "forgot your password",
+            "password recovery", "recover your account", "account recovery",
         } },
     }} }},
 };
@@ -63,11 +63,11 @@ pub const one_time_codes: Filter = .{
     .rules = &.{.{ .conditions = &.{.{
         .field = "subject",
         .matcher = .{ .contains = &.{
-            "verification code", "verify your email",  "confirm your email", "confirmation code",
-            "security code",     "authentication code", "access code",       "passcode",
-            "login code",        "log-in code",        "sign-in code",       "sign in code",
-            "your code is",      "one-time code",      "one-time password",  "one time password",
-            "one-time passcode", "two-factor",         "2fa",                "magic link",
+            "verification code", "verify your email",   "confirm your email", "confirmation code",
+            "security code",     "authentication code", "access code",        "passcode",
+            "login code",        "log-in code",         "sign-in code",       "sign in code",
+            "your code is",      "one-time code",       "one-time password",  "one time password",
+            "one-time passcode", "two-factor",          "2fa",                "magic link",
             "sign-in link",      "login link",
         } },
     }} }},

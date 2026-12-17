@@ -129,7 +129,8 @@ pub const Session = struct {
     /// Sends LOGOUT (best effort) and frees the session.
     pub fn close(self: *Session) void {
         if (comptime builtin.is_test) if (self.fake) |f| {
-            _ = f; return;
+            _ = f;
+            return;
         };
         _ = c.tpi_logout(self.handle);
         c.tpi_free(self.handle);
@@ -139,7 +140,8 @@ pub const Session = struct {
     /// Frees without talking to the server (for dead connections).
     pub fn abandon(self: *Session) void {
         if (comptime builtin.is_test) if (self.fake) |f| {
-            _ = f; return;
+            _ = f;
+            return;
         };
         c.tpi_free(self.handle);
         self.* = undefined;
