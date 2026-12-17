@@ -1,5 +1,5 @@
-# Unit tests, an optimized build and a startup smoke test on Apple Silicon
-# macOS (Homebrew libetpan, OpenSSL) and Ubuntu (distribution libetpan,
+# Format check, unit tests, an optimized build and stdio smoke tests on Apple
+# Silicon macOS (Homebrew libetpan, OpenSSL) and Ubuntu (distribution libetpan,
 # GnuTLS: the chain is verified in Zig, ADR 0016).
 # The live IMAP checks (zig build itest) need mail credentials and stay
 # manual; see README "Check the configuration".
@@ -7,8 +7,14 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Where to run the macOS job
+        type: choice
+        options: [github-hosted, self-hosted]
 
 permissions:
   contents: read
@@ -18,20 +24,36 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  ZIG_VERSION: 0.17.0
-  # From https://ziglang.org/download/index.json (0.17.0, aarch64-macos).
-  ZIG_SHA256: b607e9b9234790a008116ae5bdb71c6243b84b9fb42a53a9e70fde41c06c536a
-  # From the same index (0.17.0, x86_64-linux).
-  ZIG_SHA256_LINUX: 1cbe9df9f27e6b78d14ccbca43b6703a404ef79ef1c463de901d7f088d4e2026
+  ZIG_VERSION: 0.17.1
+  # From https://ziglang.org/download/index.json (0.17.1, aarch64-macos).
+  ZIG_SHA256: 75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8a834920eece1d0359dd8d
+  # From the same index (0.17.1, x86_64-linux).
+  ZIG_SHA256_LINUX: 3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
 
 jobs:
   macos:
-    runs-on: macos-15 # Apple Silicon
+    # GitHub's Mac, unless the repository variable CI_RUNNER, or the choice made
+    # for a manual run, says self-hosted: then the maintainer's own. GitHub has
+    # no "whichever is free". Pull requests always use GitHub's, so that code
+    # from a fork does not run on the maintainer's Mac. A pull request can change
+    # this file, so the repository must also require approval for outside
+    # contributors' workflows.
+    runs-on: ${{ fromJSON(github.event_name != 'pull_request' && (inputs.runner || vars.CI_RUNNER) == 'self-hosted' && '["self-hosted", "macOS", "ARM64"]' || '"macos-15"') }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+
+      # build.zig already fails when build.zig.zon and mcp.server_version differ.
+      - name: Documented version matches build.zig.zon
+        run: |
+          version=$(sed -nE 's/^ *\.version = "([^"]+)".*/\1/p' build.zig.zon)
+          test -n "$version"
+          grep -qF -- "badge/Version-${version}-" README.md || {
+            echo "::error file=README.md::expected the version badge to say ${version}"
+            exit 1
+          }
 
       - name: Install Zig ${{ env.ZIG_VERSION }} (pinned, checksum-verified)
         run: |
@@ -49,6 +71,9 @@ jobs:
           zig version
           pkg-config --modversion libetpan
 
+      - name: Format check
+        run: zig fmt --check src tools build.zig
+
       - name: Unit tests
         run: zig build test --summary all
 
@@ -63,7 +88,23 @@ jobs:
           set -e
           echo "$out"
           test "$code" -eq 1
-          echo "$out" | grep -q "IMAP_ACCOUNTS is missing or empty"
+          grep -q "IMAP_ACCOUNTS is missing or empty" <<<"$out"
+
+      - name: Smoke test (tools/list over stdio, without a mail server)
+        env:
+          IMAP_ACCOUNTS: ci
+          IMAP_CI_HOST: imap.invalid
+          IMAP_CI_LOGIN: ci
+          IMAP_CI_PASSWORD: ci
+          TP_IMAP_MCP_CACHE: "0"
+          TP_IMAP_MCP_AUDIT: "0"
+        run: |
+          expected="apply_organization change_keywords clear_cache copy_messages create_mailbox create_message delete_mailbox get_header get_header_field get_html get_keywords get_size get_text list_accounts list_attachments list_mailboxes mailboxes_status move_messages organize_mailbox rename_mailbox search whoami"
+          actual=$(echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' \
+            | ./zig-out/bin/tp_imap_mcp \
+            | jq -r '[.result.tools[].name] | sort | join(" ")')
+          echo "$actual"
+          test "$actual" = "$expected"
 
   ubuntu:
     runs-on: ubuntu-24.04
@@ -105,4 +146,20 @@ jobs:
           set -e
           echo "$out"
           test "$code" -eq 1
-          echo "$out" | grep -q "IMAP_ACCOUNTS is missing or empty"
+          grep -q "IMAP_ACCOUNTS is missing or empty" <<<"$out"
+
+      - name: Smoke test (tools/list over stdio, without a mail server)
+        env:
+          IMAP_ACCOUNTS: ci
+          IMAP_CI_HOST: imap.invalid
+          IMAP_CI_LOGIN: ci
+          IMAP_CI_PASSWORD: ci
+          TP_IMAP_MCP_CACHE: "0"
+          TP_IMAP_MCP_AUDIT: "0"
+        run: |
+          expected="apply_organization change_keywords clear_cache copy_messages create_mailbox create_message delete_mailbox get_header get_header_field get_html get_keywords get_size get_text list_accounts list_attachments list_mailboxes mailboxes_status move_messages organize_mailbox rename_mailbox search whoami"
+          actual=$(echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' \
+            | ./zig-out/bin/tp_imap_mcp \
+            | jq -r '[.result.tools[].name] | sort | join(" ")')
+          echo "$actual"
+          test "$actual" = "$expected"

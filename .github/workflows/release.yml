@@ -1,0 +1,138 @@
+# Builds the server from a version tag, tests it, and publishes it as a GitHub
+# release with a checksum and that version's section of CHANGELOG.md.
+# Runs when a v* tag is pushed, or by hand for a tag that already exists.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to release, such as v0.2.0
+        type: string
+        required: true
+      runner:
+        description: Where to run
+        type: choice
+        options: [github-hosted, self-hosted]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  # The oldest macOS the binary says it runs on. Naming a target also keeps the
+  # build from using instructions that only the build machine's chip has.
+  ZIG_TARGET: aarch64-macos.15.0
+  # Keep these two the same as in ci.yml.
+  ZIG_VERSION: 0.17.1
+  ZIG_SHA256: 75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8a834920eece1d0359dd8d
+
+jobs:
+  release:
+    # GitHub's clean machine, whatever CI_RUNNER says. A manual run can choose
+    # the maintainer's Mac, for when GitHub's queue is stuck.
+    runs-on: ${{ fromJSON(inputs.runner == 'self-hosted' && '["self-hosted", "macOS", "ARM64"]' || '"macos-15"') }}
+    timeout-minutes: 20
+    permissions:
+      contents: write # to create the release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+
+      - name: Tag matches the version, and the changelog has notes for it
+        run: |
+          version=$(sed -nE 's/^ *\.version = "([^"]+)".*/\1/p' build.zig.zon)
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::tag $TAG does not match version $version in build.zig.zon"
+            exit 1
+          fi
+          awk -v head="## [$version]" '
+            /^## / { on = (index($0, head) == 1); next }
+            on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error file=CHANGELOG.md::no notes for $version"
+            exit 1
+          fi
+          cat >> "$RUNNER_TEMP/notes.md" <<'NOTES'
+
+          ### Installing the download
+
+          For Apple Silicon Macs with Homebrew. The binary uses Homebrew's
+          libetpan: run `brew install libetpan ca-certificates` first. It is not
+          notarized by Apple, so macOS may block it. Check it against
+          `SHA256SUMS`, unpack it, then run
+          `xattr -d com.apple.quarantine tp_imap_mcp` in that folder. On Linux,
+          build it from source, as the README describes.
+
+          There is no warranty of any kind. Use it at your own risk.
+          NOTES
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Install Zig ${{ env.ZIG_VERSION }} (pinned, checksum-verified)
+        run: |
+          tarball="zig-aarch64-macos-${ZIG_VERSION}.tar.xz"
+          curl -fsSL -o "$RUNNER_TEMP/$tarball" "https://ziglang.org/download/${ZIG_VERSION}/${tarball}"
+          echo "${ZIG_SHA256}  $RUNNER_TEMP/$tarball" | shasum -a 256 -c -
+          tar -xJf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/zig-aarch64-macos-${ZIG_VERSION}" >> "$GITHUB_PATH"
+
+      - name: Install libetpan and CA certificates
+        run: brew install libetpan ca-certificates
+
+      # With a target named, Zig does not look in the macOS SDK by itself, and
+      # the system libsqlite3, libcurl and others are there. Only its libraries
+      # are linked in: the SDK's headers do not compile under -Werror, and Zig
+      # brings its own. libetpan's pkg-config file also names OpenSSL without
+      # saying where Homebrew keeps it.
+      - name: Find the macOS SDK and OpenSSL
+        run: |
+          mkdir -p "$RUNNER_TEMP/sdk"
+          ln -sfn "$(xcrun --show-sdk-path)/usr/lib" "$RUNNER_TEMP/sdk/lib"
+          openssl=$(brew deps libetpan | grep '^openssl')
+          {
+            echo "SDK_LIBS=$RUNNER_TEMP/sdk"
+            echo "OPENSSL=$(brew --prefix "$openssl")"
+          } >> "$GITHUB_ENV"
+
+      - name: Unit tests
+        run: zig build test -Dtarget="$ZIG_TARGET" --search-prefix "$SDK_LIBS" --search-prefix "$OPENSSL" --summary all
+
+      - name: Optimized build
+        env:
+          IMAP_ACCOUNTS: ci
+          IMAP_CI_HOST: imap.invalid
+          IMAP_CI_LOGIN: ci
+          IMAP_CI_PASSWORD: ci
+          TP_IMAP_MCP_CACHE: "0"
+          TP_IMAP_MCP_AUDIT: "0"
+        run: |
+          zig build -Doptimize=safe -Dtarget="$ZIG_TARGET" --search-prefix "$SDK_LIBS" --search-prefix "$OPENSSL"
+          actual=$(echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
+            | ./zig-out/bin/tp_imap_mcp \
+            | jq -r '.result.serverInfo.version')
+          test "$actual" = "$VERSION"
+
+      - name: Package
+        run: |
+          mkdir -p "$RUNNER_TEMP/dist"
+          archive="tp-imap-mcp-${VERSION}-macos-arm64.tar.gz"
+          tar -czf "$RUNNER_TEMP/dist/$archive" LICENSE README.md -C zig-out/bin tp_imap_mcp
+          cd "$RUNNER_TEMP/dist"
+          shasum -a 256 "$archive" | tee SHA256SUMS
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$TAG" --verify-tag --title "$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            "$RUNNER_TEMP/dist/tp-imap-mcp-${VERSION}-macos-arm64.tar.gz" \
+            "$RUNNER_TEMP/dist/SHA256SUMS"
