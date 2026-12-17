@@ -3050,7 +3050,7 @@ pub const list_accounts =
     \\names as its `account` argument.
     \\
     \\Return:
-    \\    [ {"name": "tetra", "login": "me@example.org", "readonly": false,
+    \\    [ {"name": "home", "login": "me@example.org", "readonly": false,
     \\       "filters": ["password_reset"]}, ... ]
     \\    readonly accounts refuse change_keywords, create_message and the
     \\    folder and move/copy tools (dry runs are allowed).

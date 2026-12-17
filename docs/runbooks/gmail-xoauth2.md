@@ -83,7 +83,7 @@ step 6 or 7 fails with an access error, check there.
 Keep any existing accounts; add `gmail` to `IMAP_ACCOUNTS`:
 
 ```bash
-IMAP_ACCOUNTS=tetra,gmail
+IMAP_ACCOUNTS=home,gmail
 
 IMAP_GMAIL_HOST=imap.gmail.com
 IMAP_GMAIL_LOGIN=you@gmail.com

@@ -190,12 +190,12 @@ test "entry: a change is logged with its arguments and full result" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const a = arena_state.allocator();
-    const args = try parseArgs(a, "{\"account\":\"tetra\",\"name\":\"gemma/x\",\"new_name\":\"10 Gemma/x\"}");
-    const line = try entry(a, 1791499267, 38, "rename_mailbox", args, .{ .ok = "{\"renamed\":\"gemma/x\",\"to\":\"10 Gemma/x\",\"note\":null}" });
+    const args = try parseArgs(a, "{\"account\":\"home\",\"name\":\"projects/x\",\"new_name\":\"10 Projects/x\"}");
+    const line = try entry(a, 1791499267, 38, "rename_mailbox", args, .{ .ok = "{\"renamed\":\"projects/x\",\"to\":\"10 Projects/x\",\"note\":null}" });
     try testing.expectEqualStrings(
-        "{\"ts\":\"2026-10-08T22:41:07Z\",\"tool\":\"rename_mailbox\",\"account\":\"tetra\"," ++
-            "\"args\":{\"account\":\"tetra\",\"name\":\"gemma/x\",\"new_name\":\"10 Gemma/x\"}," ++
-            "\"outcome\":\"ok\",\"result\":{\"renamed\":\"gemma/x\",\"to\":\"10 Gemma/x\",\"note\":null},\"ms\":38}",
+        "{\"ts\":\"2026-10-08T22:41:07Z\",\"tool\":\"rename_mailbox\",\"account\":\"home\"," ++
+            "\"args\":{\"account\":\"home\",\"name\":\"projects/x\",\"new_name\":\"10 Projects/x\"}," ++
+            "\"outcome\":\"ok\",\"result\":{\"renamed\":\"projects/x\",\"to\":\"10 Projects/x\",\"note\":null},\"ms\":38}",
         line,
     );
 }
@@ -204,7 +204,7 @@ test "entry: a read logs only the result's size, never its content" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const a = arena_state.allocator();
-    const args = try parseArgs(a, "{\"account\":\"tetra\",\"directory\":\"INBOX\",\"uids\":[\"1\",\"2\"]}");
+    const args = try parseArgs(a, "{\"account\":\"home\",\"directory\":\"INBOX\",\"uids\":[\"1\",\"2\"]}");
     const body = "[\"Dear Pawel, your secret code is 123456\",\"hello\"]";
     const line = try entry(a, 0, 5, "get_text", args, .{ .ok = body });
     try testing.expect(std.mem.find(u8, line, "secret") == null);
@@ -216,13 +216,13 @@ test "entry: create_message content becomes its size; long arrays and strings ar
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const a = arena_state.allocator();
-    const draft = try parseArgs(a, "{\"account\":\"tetra\",\"content\":\"Subject: private\\r\\n\\r\\nbody\"}");
+    const draft = try parseArgs(a, "{\"account\":\"home\",\"content\":\"Subject: private\\r\\n\\r\\nbody\"}");
     const d = try entry(a, 0, 1, "create_message", draft, .{ .ok = "{\"status\":\"OK\"}" });
     try testing.expect(std.mem.find(u8, d, "private") == null);
     try testing.expect(std.mem.find(u8, d, "\"content\":{\"bytes\":24}") != null);
 
     var uids: std.ArrayList(u8) = .empty;
-    try uids.appendSlice(a, "{\"account\":\"tetra\",\"directory\":\"INBOX\",\"destination\":\"X\",\"uids\":[");
+    try uids.appendSlice(a, "{\"account\":\"home\",\"directory\":\"INBOX\",\"destination\":\"X\",\"uids\":[");
     for (1..13) |i| try uids.print(a, "{s}\"{d}\"", .{ if (i > 1) "," else "", i });
     try uids.appendSlice(a, "]}");
     const m = try entry(a, 0, 1, "move_messages", try parseArgs(a, uids.items), .{ .ok = "{\"moved\":12}" });

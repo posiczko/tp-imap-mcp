@@ -14,7 +14,7 @@ the child process only, so secrets never sit on disk in plaintext.
 Configure accounts entirely through environment variables:
 
 ```
-IMAP_ACCOUNTS=tetra,work
+IMAP_ACCOUNTS=home,work
 IMAP_<NAME>_HOST, IMAP_<NAME>_LOGIN, IMAP_<NAME>_PASSWORD   (required)
 IMAP_<NAME>_PORT (default 993), IMAP_<NAME>_READONLY, IMAP_<NAME>_DRAFTS (optional)
 ```

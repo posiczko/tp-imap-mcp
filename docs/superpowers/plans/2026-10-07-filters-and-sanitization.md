@@ -1003,10 +1003,10 @@ test "loads two accounts with defaults and overrides" {
     var buf: [256]u8 = undefined;
     var diag: std.Io.Writer = .fixed(&buf);
     const accounts = try load(arena_state.allocator(), testEnv(.{
-        .{ "IMAP_ACCOUNTS", "tetra, work" },
-        .{ "IMAP_TETRA_HOST", "mail.example.org" },
-        .{ "IMAP_TETRA_LOGIN", "me@example.org" },
-        .{ "IMAP_TETRA_PASSWORD", "s3cret" },
+        .{ "IMAP_ACCOUNTS", "home, work" },
+        .{ "IMAP_HOME_HOST", "mail.example.org" },
+        .{ "IMAP_HOME_LOGIN", "me@example.org" },
+        .{ "IMAP_HOME_PASSWORD", "s3cret" },
         .{ "IMAP_WORK_HOST", "imap.work.test" },
         .{ "IMAP_WORK_PORT", "1993" },
         .{ "IMAP_WORK_LOGIN", "me@work.test" },
@@ -1015,7 +1015,7 @@ test "loads two accounts with defaults and overrides" {
         .{ "IMAP_WORK_DRAFTS", "INBOX.Drafts" },
     }), &diag);
     try testing.expectEqual(2, accounts.len);
-    try testing.expectEqualStrings("tetra", accounts[0].name);
+    try testing.expectEqualStrings("home", accounts[0].name);
     try testing.expectEqual(993, accounts[0].port);
     try testing.expect(!accounts[0].readonly);
     try testing.expect(accounts[0].drafts == null);
@@ -3586,7 +3586,7 @@ pub const list_accounts =
     \\names as its `account` argument.
     \\
     \\Return:
-    \\    [ {"name": "tetra", "login": "me@example.org", "readonly": false,
+    \\    [ {"name": "home", "login": "me@example.org", "readonly": false,
     \\       "filters": ["password_reset"]}, ... ]
     \\    readonly accounts refuse change_keywords and create_message.
     \\    filters are the account's active sensitive-content filters. Messages
