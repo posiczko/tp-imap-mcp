@@ -285,7 +285,7 @@ pub const tools = [_]Tool{
     }, .handler = search },
     .{ .name = "get_header", .description = desc.get_header, .params = &.{ p_account, p_directory, p_uids }, .handler = getHeader },
     .{ .name = "get_header_field", .description = desc.get_header_field, .params = &.{
-        p_account, p_directory, p_uids,
+        p_account,                                                                                      p_directory, p_uids,
         .{ .name = "field", .kind = .string, .description = "Header field name, e.g. \"Message-ID\"" },
     }, .handler = getHeaderField },
     .{ .name = "get_text", .description = desc.get_text, .params = &.{ p_account, p_directory, p_uids }, .handler = getText },
@@ -294,9 +294,8 @@ pub const tools = [_]Tool{
     .{ .name = "get_size", .description = desc.get_size, .params = &.{ p_account, p_directory, p_uids }, .handler = getSize },
     .{ .name = "get_keywords", .description = desc.get_keywords, .params = &.{ p_account, p_directory, p_uids }, .handler = getKeywords },
     .{ .name = "change_keywords", .description = desc.change_keywords, .params = &.{
-        p_account, p_directory, p_uids,
-        .{ .name = "keywords", .kind = .string_array, .description = "Keywords to add or remove" },
-        .{ .name = "set", .kind = .boolean, .description = "true to add, false to remove" },
+        p_account,                                                                                  p_directory,                                                                         p_uids,
+        .{ .name = "keywords", .kind = .string_array, .description = "Keywords to add or remove" }, .{ .name = "set", .kind = .boolean, .description = "true to add, false to remove" },
     }, .handler = changeKeywords },
     .{ .name = "create_message", .description = desc.create_message, .params = &.{
         p_account,

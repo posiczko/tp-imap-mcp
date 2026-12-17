@@ -171,9 +171,7 @@ pub fn main(init: std.process.Init) !u8 {
         // agree with the first and the rows must be on disk.
         const h1 = try h.call("get_header_field", "{{\"account\":{s},\"directory\":\"INBOX\",\"uids\":[\"{s}\"],\"field\":\"Message-ID\"}}", .{ acct, last });
         const h2 = try h.call("get_header_field", "{{\"account\":{s},\"directory\":\"INBOX\",\"uids\":[\"{s}\"],\"field\":\"Message-ID\"}}", .{ acct, last });
-        const same = h1 != null and h2 != null and std.mem.eql(u8,
-            try std.json.Stringify.valueAlloc(arena, h1.?, .{}),
-            try std.json.Stringify.valueAlloc(arena, h2.?, .{}));
+        const same = h1 != null and h2 != null and std.mem.eql(u8, try std.json.Stringify.valueAlloc(arena, h1.?, .{}), try std.json.Stringify.valueAlloc(arena, h2.?, .{}));
         report(same, "cached header matches live header", .{});
         const cached_rows = if (reg.cache(idx)) |store| blk: {
             const wanted = [_]u32{ try std.fmt.parseInt(u32, last, 10), try std.fmt.parseInt(u32, prev, 10) };

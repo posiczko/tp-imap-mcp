@@ -5,21 +5,21 @@ const std = @import("std");
 const Allocator = std.mem.Allocator;
 
 const named = std.StaticStringMap(u21).initComptime(.{
-    .{ "amp", '&' },       .{ "lt", '<' },         .{ "gt", '>' },         .{ "quot", '"' },
-    .{ "apos", '\'' },     .{ "nbsp", 0xA0 },      .{ "copy", 0xA9 },      .{ "reg", 0xAE },
-    .{ "trade", 0x2122 },  .{ "hellip", 0x2026 },  .{ "mdash", 0x2014 },   .{ "ndash", 0x2013 },
-    .{ "lsquo", 0x2018 },  .{ "rsquo", 0x2019 },   .{ "ldquo", 0x201C },   .{ "rdquo", 0x201D },
-    .{ "sbquo", 0x201A },  .{ "bdquo", 0x201E },   .{ "laquo", 0xAB },     .{ "raquo", 0xBB },
-    .{ "bull", 0x2022 },   .{ "middot", 0xB7 },    .{ "euro", 0x20AC },    .{ "pound", 0xA3 },
-    .{ "yen", 0xA5 },      .{ "cent", 0xA2 },      .{ "sect", 0xA7 },      .{ "para", 0xB6 },
-    .{ "deg", 0xB0 },      .{ "plusmn", 0xB1 },    .{ "times", 0xD7 },     .{ "divide", 0xF7 },
-    .{ "frac12", 0xBD },   .{ "frac14", 0xBC },    .{ "frac34", 0xBE },    .{ "iexcl", 0xA1 },
-    .{ "iquest", 0xBF },   .{ "shy", 0xAD },       .{ "zwnj", 0x200C },    .{ "zwj", 0x200D },
-    .{ "zwsp", 0x200B },   .{ "lrm", 0x200E },     .{ "rlm", 0x200F },     .{ "ensp", 0x2002 },
-    .{ "emsp", 0x2003 },   .{ "thinsp", 0x2009 },  .{ "eacute", 0xE9 },    .{ "egrave", 0xE8 },
-    .{ "colon", ':' },     .{ "semi", ';' },       .{ "lpar", '(' },       .{ "rpar", ')' },
-    .{ "aacute", 0xE1 },   .{ "agrave", 0xE0 },    .{ "uuml", 0xFC },      .{ "ouml", 0xF6 },
-    .{ "auml", 0xE4 },     .{ "szlig", 0xDF },     .{ "ccedil", 0xE7 },    .{ "ntilde", 0xF1 },
+    .{ "amp", '&' },      .{ "lt", '<' },        .{ "gt", '>' },       .{ "quot", '"' },
+    .{ "apos", '\'' },    .{ "nbsp", 0xA0 },     .{ "copy", 0xA9 },    .{ "reg", 0xAE },
+    .{ "trade", 0x2122 }, .{ "hellip", 0x2026 }, .{ "mdash", 0x2014 }, .{ "ndash", 0x2013 },
+    .{ "lsquo", 0x2018 }, .{ "rsquo", 0x2019 },  .{ "ldquo", 0x201C }, .{ "rdquo", 0x201D },
+    .{ "sbquo", 0x201A }, .{ "bdquo", 0x201E },  .{ "laquo", 0xAB },   .{ "raquo", 0xBB },
+    .{ "bull", 0x2022 },  .{ "middot", 0xB7 },   .{ "euro", 0x20AC },  .{ "pound", 0xA3 },
+    .{ "yen", 0xA5 },     .{ "cent", 0xA2 },     .{ "sect", 0xA7 },    .{ "para", 0xB6 },
+    .{ "deg", 0xB0 },     .{ "plusmn", 0xB1 },   .{ "times", 0xD7 },   .{ "divide", 0xF7 },
+    .{ "frac12", 0xBD },  .{ "frac14", 0xBC },   .{ "frac34", 0xBE },  .{ "iexcl", 0xA1 },
+    .{ "iquest", 0xBF },  .{ "shy", 0xAD },      .{ "zwnj", 0x200C },  .{ "zwj", 0x200D },
+    .{ "zwsp", 0x200B },  .{ "lrm", 0x200E },    .{ "rlm", 0x200F },   .{ "ensp", 0x2002 },
+    .{ "emsp", 0x2003 },  .{ "thinsp", 0x2009 }, .{ "eacute", 0xE9 },  .{ "egrave", 0xE8 },
+    .{ "colon", ':' },    .{ "semi", ';' },      .{ "lpar", '(' },     .{ "rpar", ')' },
+    .{ "aacute", 0xE1 },  .{ "agrave", 0xE0 },   .{ "uuml", 0xFC },    .{ "ouml", 0xF6 },
+    .{ "auml", 0xE4 },    .{ "szlig", 0xDF },    .{ "ccedil", 0xE7 },  .{ "ntilde", 0xF1 },
 });
 
 /// Decodes the reference starting at s[0] == '&'. Returns the code point and

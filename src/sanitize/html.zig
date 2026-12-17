@@ -14,15 +14,15 @@ const raw_text = [_][]const u8{ "script", "style", "template", "noscript", "ifra
 const dropped_elements = [_][]const u8{ "head", "picture", "video", "audio", "canvas", "datalist" };
 /// Start tags that close an open <p> (HTML "p in button scope", simplified).
 const p_closers = [_][]const u8{
-    "p",       "div",     "ul",     "ol",   "dl",   "table",    "pre", "blockquote", "section", "article",
-    "header",  "footer",  "main",   "nav",  "aside", "form",    "fieldset", "address", "h1",  "h2",
-    "h3",      "h4",      "h5",     "h6",   "hr",   "center",
+    "p",      "div",    "ul",   "ol",  "dl",    "table",  "pre",      "blockquote", "section", "article",
+    "header", "footer", "main", "nav", "aside", "form",   "fieldset", "address",    "h1",      "h2",
+    "h3",     "h4",     "h5",   "h6",  "hr",    "center",
 };
 const void_elements = [_][]const u8{ "br", "hr", "img", "input", "meta", "link", "wbr", "area", "base", "col", "embed", "source", "track" };
 const block_elements = [_][]const u8{
-    "p",    "div",  "section", "article", "header", "footer",  "main", "nav", "aside",   "blockquote",
-    "pre",  "table", "tr",     "ul",      "ol",     "dl",      "dt",   "dd",  "h1",      "h2",
-    "h3",   "h4",   "h5",      "h6",      "form",   "fieldset", "address", "center",
+    "p",   "div",   "section", "article", "header", "footer",   "main",    "nav",    "aside", "blockquote",
+    "pre", "table", "tr",      "ul",      "ol",     "dl",       "dt",      "dd",     "h1",    "h2",
+    "h3",  "h4",    "h5",      "h6",      "form",   "fieldset", "address", "center",
 };
 
 fn isOneOf(name: []const u8, comptime set: []const []const u8) bool {
@@ -512,10 +512,9 @@ fn fuzzOne(_: void, smith: *testing.Smith) !void {
 
 test "randomized stress: 20000 HTML-ish inputs never crash and stay valid UTF-8" {
     const pieces = [_][]const u8{
-        "<", ">", "</", "/>", "<!--", "-->", "<!-->", "<!", "<?", "\"", "'", "=", " ", "\n", "&", ";",
-        "&amp;", "&#x", "&#", "&nbsp;", "&bogus", "<div", "<p", "<a href=", "https://x.example", "javascript:",
-        "<script", "</script", "<style", "</style>", "<br", "<li", "<pre", "</pre>", "hidden", "style=",
-        "display:none", "font-size:0", "opacity:0.0", "<img alt=", "text", "\u{e9}", "\u{200B}", "\xff", "\xc3",
+        "<",     ">",      "</",     "/>",     "<!--",         "-->",         "<!-->",       "<!",        "<?",                "\"",          "'",        "=",        " ",      "\n",       "&",   ";",
+        "&amp;", "&#x",    "&#",     "&nbsp;", "&bogus",       "<div",        "<p",          "<a href=",  "https://x.example", "javascript:", "<script",  "</script", "<style", "</style>", "<br", "<li",
+        "<pre",  "</pre>", "hidden", "style=", "display:none", "font-size:0", "opacity:0.0", "<img alt=", "text",              "\u{e9}",      "\u{200B}", "\xff",     "\xc3",
     };
     var prng: std.Random.DefaultPrng = .init(0x7470_696d_6170);
     const rand = prng.random();

@@ -23,7 +23,7 @@ pub const string_max = 512;
 /// Tools whose results are logged in full (after summarizing): they change
 /// the mailbox or the local cache, and return no message content.
 const changing_tools = [_][]const u8{
-    "change_keywords", "create_message", "create_mailbox", "rename_mailbox", "delete_mailbox",
+    "change_keywords", "create_message", "create_mailbox",     "rename_mailbox", "delete_mailbox",
     "move_messages",   "copy_messages",  "apply_organization", "clear_cache",
 };
 

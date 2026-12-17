@@ -245,7 +245,7 @@ const Job = struct {
             .response_writer = &body,
             .keep_alive = false,
         });
-        job.status = @intFromEnum(result.status);
+        job.status = @backingInt(result.status);
         job.body = try job.gpa.dupe(u8, body.buffered());
     }
 };
